@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+**/.venv/
+
+# Secrets / local config
+.env
+.env.*
+!**/.env.example
+*.pem
+*.key
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local classifier data / outputs
+output/
+outputs/
+local_data/
+private_data/
+.reference-classifier/
+**/.reference-classifier/
+*.album-theme.zip
+mcp_acceptance_output*/
+mcp_resume_test*/
+partial_classification_output.zip
+classification_output.zip
+
+# Local logs / caches
+*.log
+.cache/

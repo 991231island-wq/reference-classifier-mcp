@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "reference-classifier": {
+      "command": "C:\\path\\to\\.venv\\Scripts\\reference-classifier-mcp.exe",
+      "env": {
+        "MODELSCOPE_TOKEN": "SET_ME_IN_YOUR_HOST_SECRET_CONFIG",
+        "RC_MCP_TRANSPORT": "stdio"
+      }
+    }
+  }
+}

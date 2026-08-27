@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "reference-classifier-mcp"
+version = "0.1.2"
+description = "MCP server exposing reference-guided visual classification powered by reference-classifier-core."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "mcp>=2,<3",
+  "reference-classifier-core>=0.2.3,<0.3",
+]
+keywords = ["mcp", "vision", "classification", "reference-image", "modelscope"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+]
+
+[project.scripts]
+reference-classifier-mcp = "reference_classifier_mcp.server:main"
+reference-classifier-mcp-selftest = "reference_classifier_mcp.selftest:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
