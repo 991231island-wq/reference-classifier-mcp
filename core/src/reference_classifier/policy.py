@@ -6,7 +6,7 @@ from typing import Any
 from .exceptions import PolicyError
 from .utils import canonical_json, clean_text, deep_copy_json, fingerprint, string_list
 
-DEFAULT_MODEL_ID = "Qwen/Qwen3.5-397B-A17B"
+DEFAULT_MODEL_ID = ""
 MAX_DIRECTION_PROMPT_CHARS = 3000
 POLICY_SCHEMA_VERSION = "reference-policy-v1"
 POLICY_SET_SCHEMA_VERSION = "reference-policy-set-v1"

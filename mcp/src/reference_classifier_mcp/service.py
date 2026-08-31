@@ -39,11 +39,16 @@ def _clean_policy_set(policy_set: dict[str, Any]) -> dict[str, Any]:
 
 
 def _cache_namespace(config: ProviderConfig) -> str:
-    if config.provider == "modelscope":
-        return "modelscope"
-    base_url = str(config.base_url or "").strip()
-    return f"openai-compatible:{base_url}"
+    return config.cache_namespace()
 
+
+
+
+def _runtime_provider(config: ProviderConfig) -> str:
+    try:
+        return config.resolved_provider()
+    except ValueError:
+        return str(config.provider or "auto")
 
 def _provider_config(
     *,
@@ -207,8 +212,8 @@ def _analyze_with_engine(
 def analyze_theme_package(
     theme_package: str,
     *,
-    provider: ProviderName = "modelscope",
-    model_id: str = "Qwen/Qwen3.5-397B-A17B",
+    provider: ProviderName = "auto",
+    model_id: str = "",
     base_url: str = "",
     api_key_env: str = "",
     timeout: int = 120,
@@ -247,6 +252,8 @@ def analyze_theme_package(
     theme_count = int(package_summary.get("theme_count") or 0)
     return {
         "ok": True,
+        "provider": _runtime_provider(config),
+        "model_id": engine.model_id,
         "theme_package": package_summary,
         "policy_version": clean.get("policy_version", ""),
         "policy_set": clean,
@@ -322,8 +329,8 @@ def classify_images(
     theme_package: str,
     images: list[str],
     *,
-    provider: ProviderName = "modelscope",
-    model_id: str = "Qwen/Qwen3.5-397B-A17B",
+    provider: ProviderName = "auto",
+    model_id: str = "",
     base_url: str = "",
     api_key_env: str = "",
     timeout: int = 120,
@@ -412,6 +419,8 @@ def classify_images(
     planned_batches = math.ceil(len(paths) / resolved_batch_size)
     return {
         "ok": True,
+        "provider": _runtime_provider(config),
+        "model_id": engine.model_id,
         "theme_package": package_summary,
         "policy_version": policy_set.get("policy_version", ""),
         "cache_key": cache_key,
@@ -436,8 +445,8 @@ def classify_directory(
     input_path: str,
     output_dir: str,
     *,
-    provider: ProviderName = "modelscope",
-    model_id: str = "Qwen/Qwen3.5-397B-A17B",
+    provider: ProviderName = "auto",
+    model_id: str = "",
     base_url: str = "",
     api_key_env: str = "",
     timeout: int = 120,
@@ -507,6 +516,8 @@ def classify_directory(
     adaptive_history = load_checkpoint(runner.checkpoint_file).get("adaptive_history") or []
     return {
         "ok": True,
+        "provider": _runtime_provider(config),
+        "model_id": engine.model_id,
         "theme_package": result["theme_package"],
         "image_count": len(runner.images),
         "batch_plan": result["batch_plan"],
@@ -535,7 +546,7 @@ def classify_directory(
 def resume_classification(
     output_dir: str,
     *,
-    provider: ProviderName = "modelscope",
+    provider: ProviderName = "auto",
     base_url: str = "",
     api_key_env: str = "",
     timeout: int = 120,
@@ -633,6 +644,8 @@ def resume_classification(
     return {
         "ok": True,
         "resumed": True,
+        "provider": _runtime_provider(config),
+        "model_id": engine.model_id,
         "theme_package": result["theme_package"],
         "image_count": len(runner.images),
         "batch_plan": result["batch_plan"],

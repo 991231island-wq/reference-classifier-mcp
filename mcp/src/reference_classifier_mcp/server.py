@@ -9,12 +9,12 @@ from . import service
 
 mcp = MCPServer(
     "Reference Classifier",
-    version="0.1.2",
+    version="0.2.0",
     instructions=(
-        "Use these tools for reference-guided visual classification. A portable .album-theme.zip contains "
-        "theme names, reference images and optional guidance. Prefer inspect_theme_package before model/API calls. "
-        "Reuse analyze_theme_package results through the in-process Policy cache. classify_directory and "
-        "resume_classification return API-call accounting rather than provider-specific cost units."
+        "Use these tools for provider-neutral reference-guided visual classification. A portable .album-theme.zip contains "
+        "theme names, reference images and optional guidance. ModelScope is an optional preset, not a requirement. "
+        "Users may bring any vision model exposed through an OpenAI-compatible chat/completions endpoint. "
+        "Reuse analyze_theme_package results through the in-process Policy cache and report API-call counts."
     ),
 )
 
@@ -40,8 +40,8 @@ def inspect_theme_package(theme_package: str) -> dict:
 @mcp.tool()
 def analyze_theme_package(
     theme_package: str,
-    provider: Literal["modelscope", "openai-compatible"] = "modelscope",
-    model_id: str = "Qwen/Qwen3.5-397B-A17B",
+    provider: Literal["auto", "modelscope", "openai-compatible"] = "auto",
+    model_id: str = "",
     base_url: str = "",
     api_key_env: str = "",
     timeout: int = 120,
@@ -67,8 +67,8 @@ def analyze_theme_package(
 def classify_images(
     theme_package: str,
     images: list[str],
-    provider: Literal["modelscope", "openai-compatible"] = "modelscope",
-    model_id: str = "Qwen/Qwen3.5-397B-A17B",
+    provider: Literal["auto", "modelscope", "openai-compatible"] = "auto",
+    model_id: str = "",
     base_url: str = "",
     api_key_env: str = "",
     timeout: int = 120,
@@ -103,8 +103,8 @@ def classify_directory(
     theme_package: str,
     input_path: str,
     output_dir: str,
-    provider: Literal["modelscope", "openai-compatible"] = "modelscope",
-    model_id: str = "Qwen/Qwen3.5-397B-A17B",
+    provider: Literal["auto", "modelscope", "openai-compatible"] = "auto",
+    model_id: str = "",
     base_url: str = "",
     api_key_env: str = "",
     timeout: int = 120,
@@ -146,7 +146,7 @@ def classify_directory(
 @mcp.tool()
 def resume_classification(
     output_dir: str,
-    provider: Literal["modelscope", "openai-compatible"] = "modelscope",
+    provider: Literal["auto", "modelscope", "openai-compatible"] = "auto",
     base_url: str = "",
     api_key_env: str = "",
     timeout: int = 120,

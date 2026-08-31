@@ -31,6 +31,8 @@ class ReferenceClassifier:
     ) -> None:
         self.provider = provider
         self.model_id = str(model_id or DEFAULT_MODEL_ID).strip()
+        if not self.model_id:
+            raise PolicyError("model_id 不能为空。Reference Classifier Core v0.3+ 不再绑定默认模型，请显式提供视觉模型 ID。")
         self.reference_max_tokens = int(reference_max_tokens)
         self.scoring_max_tokens = int(scoring_max_tokens)
         self._logical_calls: dict[str, int] = {}

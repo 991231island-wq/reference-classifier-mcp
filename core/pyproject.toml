@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "reference-classifier-core"
-version = "0.2.3"
+version = "0.3.0"
 description = "Reference-guided visual classification engine with portable theme packages, adaptive batching, checkpoint resume, API-call accounting and ranked exports."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -12,7 +12,7 @@ dependencies = [
   "requests>=2.31",
   "Pillow>=10.0",
 ]
-keywords = ["vision", "classification", "reference-image", "multimodal", "modelscope", "mcp"]
+keywords = ["vision", "classification", "reference-image", "multimodal", "byom", "openai-compatible", "mcp"]
 classifiers = [
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.10",

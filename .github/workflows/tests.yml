@@ -1,37 +1,39 @@
-name: Offline tests
+name: tests
 
 on:
   push:
+    branches: [ main ]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
-      fail-fast: false
       matrix:
         python-version: ["3.10", "3.11", "3.12", "3.13"]
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Install packages
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install -e ./core
-          python -m pip install -e ./mcp
+      - name: Upgrade pip
+        run: python -m pip install --upgrade pip
 
-      - name: Core unit tests
+      - name: Install Core
+        run: python -m pip install -e ./core
+
+      - name: Install MCP
+        run: python -m pip install -e ./mcp
+
+      - name: Core tests
         run: python -m unittest discover -s core/tests -v
 
-      - name: MCP unit tests
+      - name: MCP tests
         run: python -m unittest discover -s mcp/tests -v
 
-      - name: MCP offline self-test
+      - name: MCP self-test
         run: reference-classifier-mcp-selftest

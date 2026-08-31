@@ -11,7 +11,7 @@ from .batch_runner import BatchClassificationRunner, clear_output_dir
 from .engine import ReferenceClassifier
 from .exceptions import ReferenceClassifierError
 from .policy import DEFAULT_MODEL_ID
-from .providers import ModelScopeProvider, OpenAICompatibleProvider
+from .providers import ProviderSettings, build_provider
 from .theme_package import load_theme_package
 
 
@@ -23,10 +23,10 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--theme-package", required=True, help="创空间导出的 .album-theme.zip")
     parser.add_argument("--input", required=True, help="待分类图片目录或单张图片")
     parser.add_argument("--output", required=True, help="输出目录；正式运行要求为空目录，或使用 --resume / --overwrite")
-    parser.add_argument("--model", default=DEFAULT_MODEL_ID, help="视觉模型 ID")
-    parser.add_argument("--provider", choices=["modelscope", "openai-compatible"], default="modelscope")
-    parser.add_argument("--base-url", default="", help="openai-compatible 的 chat/completions 完整 URL")
-    parser.add_argument("--api-key-env", default="", help="API Key 环境变量名；默认 ModelScope=MODELSCOPE_TOKEN，兼容接口=OPENAI_API_KEY")
+    parser.add_argument("--model", default=DEFAULT_MODEL_ID, help="视觉模型 ID；也可用 REFERENCE_CLASSIFIER_MODEL")
+    parser.add_argument("--provider", choices=["auto", "modelscope", "openai-compatible"], default="auto")
+    parser.add_argument("--base-url", default="", help="openai-compatible 的 chat/completions 完整 URL；也可用 REFERENCE_CLASSIFIER_BASE_URL")
+    parser.add_argument("--api-key-env", default="", help="API Key 环境变量名；推荐使用 REFERENCE_CLASSIFIER_API_KEY")
     parser.add_argument("--timeout", type=int, default=120, help="Provider 单次 HTTP 超时秒数")
     parser.add_argument("--max-attempts", type=int, default=2, help="Provider 网络请求最大尝试次数")
     parser.add_argument("--reference-attempts", type=int, default=2, help="每个参考主题分析最大尝试次数")
@@ -44,24 +44,15 @@ def _parser() -> argparse.ArgumentParser:
 
 
 def _provider(args: argparse.Namespace):
-    if args.provider == "modelscope":
-        env_name = args.api_key_env or "MODELSCOPE_TOKEN"
-        token = str(os.environ.get(env_name, "")).strip()
-        if not token:
-            raise ValueError(f"缺少 API Token。请先设置环境变量 {env_name}。")
-        return ModelScopeProvider(token=token, timeout=args.timeout, max_attempts=args.max_attempts)
-    env_name = args.api_key_env or "OPENAI_API_KEY"
-    api_key = str(os.environ.get(env_name, "")).strip()
-    if not api_key:
-        raise ValueError(f"缺少 API Key。请先设置环境变量 {env_name}。")
-    if not str(args.base_url or "").startswith(("http://", "https://")):
-        raise ValueError("使用 openai-compatible 时必须提供 --base-url。")
-    return OpenAICompatibleProvider(
-        api_key=api_key,
+    provider, resolved = build_provider(ProviderSettings(
+        provider=args.provider,
+        model_id=args.model,
         base_url=args.base_url,
+        api_key_env=args.api_key_env,
         timeout=args.timeout,
         max_attempts=args.max_attempts,
-    )
+    ))
+    return provider, resolved
 
 
 def _progress(event: dict) -> None:
@@ -142,9 +133,11 @@ def main(argv: list[str] | None = None) -> int:
                 return {}
 
         if args.dry_run:
-            engine = ReferenceClassifier(_PlanProvider(), model_id=args.model)  # type: ignore[arg-type]
+            dry_model = args.model or os.environ.get("REFERENCE_CLASSIFIER_MODEL") or os.environ.get("RC_MODEL_ID") or "generic/vision-model"
+            engine = ReferenceClassifier(_PlanProvider(), model_id=dry_model)  # type: ignore[arg-type]
         else:
-            engine = ReferenceClassifier(_provider(args), model_id=args.model)
+            provider, resolved = _provider(args)
+            engine = ReferenceClassifier(provider, model_id=resolved.model_id)
 
         output = Path(args.output).expanduser().resolve()
         if args.overwrite and output.exists() and not args.dry_run:
@@ -170,7 +163,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"主题包：{package.path.name} · {package.theme_count} 个主题")
         print("主题：" + " / ".join(theme.name for theme in package.themes))
         print(f"图片：{len(runner.images)} 张 · {'递归扫描' if not args.no_recursive else '仅第一层'}")
-        print(f"模型：{args.model}")
+        print(f"模型：{engine.model_id}")
         print(
             f"批处理：{runner.batch_size} 张/批 · {runner.total_batches} 批 · "
             f"模式={runner.batch_plan['mode']} · detail={runner.batch_plan['detail']}"

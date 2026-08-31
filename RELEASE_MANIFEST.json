@@ -1,0 +1,12 @@
+{
+  "release": "v0.2.0",
+  "components": {
+    "core": "0.3.0",
+    "mcp": "0.2.0",
+    "skill": "0.2.0"
+  },
+  "positioning": "BYOM / provider-agnostic reference-guided visual classification",
+  "default_provider_assumption": "none",
+  "recommended_provider_interface": "OpenAI-compatible multimodal chat completions",
+  "modelscope": "optional compatibility preset"
+}

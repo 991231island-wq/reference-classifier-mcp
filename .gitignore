@@ -8,41 +8,57 @@ __pycache__/
 build/
 dist/
 .pytest_cache/
-.coverage
-htmlcov/
+.mypy_cache/
+.ruff_cache/
 
 # Virtual environments
 .venv/
 venv/
 env/
-**/.venv/
 
-# Secrets / local config
+# Secrets
 .env
 .env.*
-!**/.env.example
-*.pem
+*.env
+*token*
+*secret*
 *.key
 
-# IDE / OS
-.vscode/
-.idea/
-.DS_Store
-Thumbs.db
-
-# Local classifier data / outputs
+# Local Reference Classifier runtime/output
+.reference-classifier/
 output/
 outputs/
-local_data/
-private_data/
-.reference-classifier/
-**/.reference-classifier/
-*.album-theme.zip
-mcp_acceptance_output*/
-mcp_resume_test*/
-partial_classification_output.zip
+mcp_*output*/
+mcp_resume_test/
+partial/
+failures/
+checkpoint.json
+recovery_checkpoint.json
 classification_output.zip
+partial_classification_output.zip
 
-# Local logs / caches
-*.log
-.cache/
+# User data / theme packages
+*.album-theme.zip
+album-theme.zip
+
+# Images and datasets
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.gif
+*.bmp
+*.tif
+*.tiff
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Keep documentation assets if explicitly tracked later
+!docs/**/*.png
+!docs/**/*.jpg
+!docs/**/*.jpeg
+!docs/**/*.webp

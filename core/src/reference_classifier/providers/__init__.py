@@ -1,10 +1,14 @@
 from .base import VisionProvider
-from .modelscope import MODELSCOPE_CHAT_COMPLETIONS_URL, ModelScopeProvider
+from .modelscope import ModelScopeProvider
 from .openai_compatible import OpenAICompatibleProvider
+from .factory import ProviderName, ProviderSettings, ResolvedProvider, build_provider
 
 __all__ = [
     "VisionProvider",
-    "OpenAICompatibleProvider",
     "ModelScopeProvider",
-    "MODELSCOPE_CHAT_COMPLETIONS_URL",
+    "OpenAICompatibleProvider",
+    "ProviderName",
+    "ProviderSettings",
+    "ResolvedProvider",
+    "build_provider",
 ]

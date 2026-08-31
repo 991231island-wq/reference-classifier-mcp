@@ -1,10 +1,13 @@
 {
   "mcpServers": {
-    "reference-classifier": {
-      "command": "C:\\path\\to\\.venv\\Scripts\\reference-classifier-mcp.exe",
+    "reference_classifier": {
+      "command": "reference-classifier-mcp",
+      "args": [],
       "env": {
-        "MODELSCOPE_TOKEN": "SET_ME_IN_YOUR_HOST_SECRET_CONFIG",
-        "RC_MCP_TRANSPORT": "stdio"
+        "REFERENCE_CLASSIFIER_PROVIDER": "openai-compatible",
+        "REFERENCE_CLASSIFIER_MODEL": "your-vision-model-id",
+        "REFERENCE_CLASSIFIER_BASE_URL": "https://your-provider.example/v1/chat/completions",
+        "REFERENCE_CLASSIFIER_API_KEY": "YOUR_SECRET"
       }
     }
   }

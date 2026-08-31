@@ -1,25 +1,21 @@
 # Architecture
 
 ```text
-.album-theme.zip
-      |
-      v
+AI Agent / MCP Host
+        ↓
+Reference Classifier Skill (optional orchestration layer)
+        ↓
 Reference Classifier MCP
-  | inspect/analyze/classify/resume tools
-  v
-reference-classifier-core 0.2.3
-  | policy / freeze / scoring / batch / checkpoint / export
-  v
-Vision Provider
-  |- ModelScope
-  `- OpenAI-compatible
+        ↓
+Reference Classifier Core
+        ↓
+Provider Adapter
+        ├─ OpenAI-compatible endpoint (generic BYOM path)
+        └─ ModelScope preset (optional / backward compatible)
+        ↓
+Vision-capable model
 ```
 
-MCP is an adapter. Classification semantics live in Core.
+The Skill decides *when* to inspect, analyze, classify or resume. MCP exposes executable tools. Core owns classification logic. The Provider adapter owns authentication and network calls.
 
-Policy cache is process-local and keyed by theme package signature + provider class + model id. Directory runs rely on Core checkpoints because they must survive process restarts.
-
-
-## API Call Accounting
-
-MCP does not expose provider-specific billing units. Core v0.2.3 tracks real provider request attempts and per-purpose logical calls. MCP augments this with planned minimum calls, Policy-cache reuse, checkpoint reuse and adaptive-split metadata.
+Provider selection is intentionally outside the classification algorithm. Frozen Policy, ranking, checkpoint/resume and API-call accounting remain provider-neutral.

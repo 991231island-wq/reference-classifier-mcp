@@ -1,13 +1,16 @@
 # Changelog
 
-## 0.1.2
-- Replaced provider-specific cost framing with API-call budgets/accounting.
-- `classify_directory` now reuses a compatible in-process Frozen Policy cache instead of re-analyzing references.
-- `resume_classification` can inject a compatible cached Policy into a checkpoint that was interrupted during reference analysis.
-- `classify_images` now has scoring retries and adaptive 4→2→1 style splitting for malformed model responses.
-- All tools return structured error objects instead of generic MCP execution errors where possible.
-- Tool responses include actual API call totals, per-purpose breakdown, format-repair calls, provider retry attempts and minimum avoided calls.
-- Requires Core >=0.2.3.
+## 0.2.0
 
-## 0.1.1
-- Fixed Python 3.10/3.11 f-string compatibility in the OpenAI-compatible cache namespace.
+- Added provider-neutral BYOM configuration via `REFERENCE_CLASSIFIER_*` variables.
+- Changed MCP tool defaults from ModelScope/Qwen to `provider=auto` with no global default model.
+- OpenAI-compatible endpoints are now the primary generic integration path.
+- ModelScope remains an optional preset and backward-compatible configuration path.
+- Kept Policy Cache, checkpoint resume, adaptive splitting and API-call accounting behavior.
+- No provider secret is exposed in tool output.
+
+## 0.1.2
+
+- Fixed `classify_images` and `resume_classification` integration.
+- Added in-process Frozen Policy reuse for later classification calls.
+- Added API-call accounting and structured tool errors.
